@@ -594,10 +594,10 @@
       </div>
 
       <div class="submit-row">
-        <button class="btn-sms" type="button" onclick="previewConsult()">📩 문자로 바로 상담 보내기</button>
+        <button class="btn-sms" type="button" onclick="previewConsult()">💬 인스타 DM으로 상담 보내기</button>
         <a class="btn-tel" href="tel:01086760339">📞 지금 전화 상담</a>
       </div>
-      <div class="form-note" id="form-note">※ 모바일에서는 문자 앱이 바로 열리며, PC에서는 010-8676-0339로 전화 또는 문자 주시면 바로 상담 가능합니다.</div>
+      <div class="form-note" id="form-note">※ 인스타 DM 보내기를 누르면 작성하신 내용이 자동 복사되어 DM 창에서 바로 붙여넣기 하실 수 있으며, 급하시면 010-8676-0339로 바로 전화 주세요.</div>
       <div class="preview-toast" id="preview-toast"></div>
     </section>
 
@@ -635,17 +635,6 @@
     var CONSULT_PHONE_TEXT = '010-8676-0339';
     var INSTA_DM_URL = 'https://ig.me/m/car_plex.77';
     var currentMode = '할부';
-
-    // 인스타·페북·카카오톡·네이버 등 앱 내장 브라우저는 sms: 링크를 막는다.
-    // 여기서는 sms: 링크를 아예 만들지 않고, 접수 내용 자동 복사 + 전화·DM으로 안내한다.
-    var isInAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|KAKAOTALK|NAVER|Line/i.test(navigator.userAgent || '');
-
-    document.addEventListener('DOMContentLoaded', function () {
-      var formNote = document.getElementById('form-note');
-      if (formNote && isInAppBrowser) {
-        formNote.textContent = '※ 인스타·페북 앱에서는 문자 앱이 바로 열리지 않아, 접수 내용을 복사해 문자(' + CONSULT_PHONE_TEXT + ')로 붙여넣거나 바로 전화·DM 주시면 됩니다.';
-      }
-    });
 
     function copyText(text, onDone, onFail) {
       var fail = function () { if (onFail) onFail(); };
@@ -743,6 +732,7 @@
 
       const hint = document.createElement('span');
       hint.className = 'toast-hint';
+      hint.textContent = '복사된 내용을 열린 인스타 DM 창에 붙여넣어 보내 주세요!';
 
       const actions = document.createElement('div');
       actions.className = 'toast-actions';
@@ -754,12 +744,20 @@
       copyBtn.textContent = '📋 접수 내용 복사';
 
       const done = function () {
-        copyBtn.textContent = '✅ 복사 완료 — ' + CONSULT_PHONE_TEXT + '로 붙여넣어 주세요';
-        if (isInAppBrowser) title.textContent = '접수 내용 (자동 복사됨)';
+        copyBtn.textContent = '✅ 복사 완료 — 인스타 DM에 붙여넣어 주세요';
+        title.textContent = '접수 내용 (자동 복사됨)';
       };
       copyBtn.addEventListener('click', function () {
         copyText(body, done, function () { selectToastText(); });
       });
+
+      const dmLink = document.createElement('a');
+      dmLink.className = 'toast-link';
+      dmLink.id = 'toast-ig-dm-link';
+      dmLink.href = INSTA_DM_URL;
+      dmLink.target = '_blank';
+      dmLink.rel = 'noopener';
+      dmLink.textContent = '💬 인스타 DM 바로 열기';
 
       const telLink = document.createElement('a');
       telLink.className = 'toast-link tel';
@@ -767,48 +765,24 @@
       telLink.href = 'tel:' + CONSULT_PHONE;
       telLink.textContent = '📞 ' + CONSULT_PHONE_TEXT + ' 바로 전화';
 
-      if (isInAppBrowser) {
-        // 앱 내장 브라우저: sms: 링크를 만들지 않는다. (인스타에서 흰 오류 화면이 뜨는 원인)
-        hint.textContent = '인스타·페북 앱 내에서는 문자 앱 바로 열기가 지원되지 않아요. 복사된 내용을 문자(' + CONSULT_PHONE_TEXT + ')에 붙여넣거나 아래 버튼으로 바로 전화·DM 주세요!';
-
-        const dmLink = document.createElement('a');
-        dmLink.className = 'toast-link';
-        dmLink.id = 'toast-ig-dm-link';
-        dmLink.href = INSTA_DM_URL;
-        dmLink.target = '_blank';
-        dmLink.rel = 'noopener';
-        dmLink.textContent = '💬 인스타 DM 보내기';
-
-        toast.appendChild(hint);
-        actions.appendChild(copyBtn);
-        actions.appendChild(telLink);
-        actions.appendChild(dmLink);
-
-        // 누르는 즉시 자동 복사 시도. 실패하면 제목을 '접수 내용'으로 두고 복사 버튼을 안내.
-        copyText(body, done, function () {
-          hint.textContent = "'접수 내용 복사' 버튼을 눌러 복사한 뒤 문자(" + CONSULT_PHONE_TEXT + ')에 붙여넣거나 아래 버튼으로 바로 전화·DM 주세요!';
-        });
-      } else {
-        hint.textContent = "문자 앱이 열리지 않으면 '접수 내용 복사' 후 " + CONSULT_PHONE_TEXT + '로 문자 주시거나 바로 전화 주세요!';
-
-        const smsLink = document.createElement('a');
-        smsLink.id = 'toast-sms-link';
-        smsLink.className = 'toast-link';
-        smsLink.href = 'sms:' + CONSULT_PHONE + '?body=' + encodeURIComponent(body);
-        smsLink.textContent = '📱 문자 앱 열어서 보내기';
-
-        toast.appendChild(hint);
-        actions.appendChild(smsLink);
-        actions.appendChild(copyBtn);
-        actions.appendChild(telLink);
-      }
-
+      toast.appendChild(hint);
+      actions.appendChild(copyBtn);
+      actions.appendChild(dmLink);
+      actions.appendChild(telLink);
       toast.appendChild(actions);
       toast.style.display = 'block';
 
       if (toast.scrollIntoView) {
         toast.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
+
+      // 누르는 즉시 자동 복사 시도. 실패하면 복사 버튼으로 수동 복사하도록 안내.
+      copyText(body, done, function () {
+        hint.textContent = "'접수 내용 복사' 버튼을 눌러 복사한 뒤 열린 인스타 DM 창에 붙여넣어 주세요!";
+      });
+
+      // 인스타 DM 창을 새 탭/창으로 바로 연다.
+      window.open(INSTA_DM_URL, '_blank', 'noopener');
     }
 
     function selectToastText() {
