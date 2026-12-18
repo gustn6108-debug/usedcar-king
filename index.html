@@ -3,11 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>중고차 할부왕 · 전액할부 &amp; 매입</title>
-  <meta name="description" content="600점 이하 저신용·회생·파산도 상담 가능한 중고차 전액할부, 그리고 내 차 당일 최고가 매입. 상담문의 010-8676-0339." />
-  <meta property="og:title" content="중고차 할부왕 · 전액할부 &amp; 매입" />
-  <meta property="og:description" content="초기비용 0원 중고차 전액할부 · 600점 이하 저신용 상담 가능 · 전국 당일 최고가 매입. 상담문의 010-8676-0339." />
+  <title>중고차 할부왕 | 중고차 전액할부 · 저신용할부 · 매입 상담</title>
+  <meta name="description" content="중고차 전액할부, 저신용할부(600점 이하 상담 가능), 당일 차량 매입 간편 상담. 중고차 할부왕 010-8676-0339" />
+  <meta name="keywords" content="중고차 전액할부, 저신용할부, 600점 이하 할부, 중고차 매입, 당일 차량 매입, 중고차 할부왕, 회생 파산 할부, 무직 할부, 초기비용 0원 중고차" />
+  <meta name="robots" content="index, follow" />
+  <meta name="google-site-verification" content="27gexAkyKo_LT42c2Hva7Bsh-bFO34UGyY534z3TD80" />
+  <meta name="naver-site-verification" content="ea06ea35241c46909c440cab84208f70c90c932a" />
+  <link rel="canonical" href="https://carplex77.github.io/" />
+  <meta property="og:title" content="중고차 할부왕 | 중고차 전액할부 · 저신용할부 · 매입 상담" />
+  <meta property="og:description" content="중고차 전액할부, 저신용할부(600점 이하 상담 가능), 당일 차량 매입 간편 상담. 중고차 할부왕 010-8676-0339" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://carplex77.github.io/" />
+  <meta property="og:site_name" content="중고차 할부왕" />
+  <meta property="og:locale" content="ko_KR" />
   <style>
     :root {
       --navy: #0a1428;
@@ -589,7 +597,7 @@
         <button class="btn-sms" type="button" onclick="previewConsult()">📩 문자로 바로 상담 보내기</button>
         <a class="btn-tel" href="tel:01086760339">📞 지금 전화 상담</a>
       </div>
-      <div class="form-note">※ 모바일에서는 문자 앱이 바로 열리며, PC에서는 010-8676-0339로 전화 또는 문자 주시면 바로 상담 가능합니다.</div>
+      <div class="form-note" id="form-note">※ 모바일에서는 문자 앱이 바로 열리며, PC에서는 010-8676-0339로 전화 또는 문자 주시면 바로 상담 가능합니다.</div>
       <div class="preview-toast" id="preview-toast"></div>
     </section>
 
@@ -624,7 +632,49 @@
 
   <script>
     var CONSULT_PHONE = '01086760339';
+    var CONSULT_PHONE_TEXT = '010-8676-0339';
+    var INSTA_DM_URL = 'https://ig.me/m/car_plex.77';
     var currentMode = '할부';
+
+    // 인스타·페북·카카오톡·네이버 등 앱 내장 브라우저는 sms: 링크를 막는다.
+    // 여기서는 sms: 링크를 아예 만들지 않고, 접수 내용 자동 복사 + 전화·DM으로 안내한다.
+    var isInAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|KAKAOTALK|NAVER|Line/i.test(navigator.userAgent || '');
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var formNote = document.getElementById('form-note');
+      if (formNote && isInAppBrowser) {
+        formNote.textContent = '※ 인스타·페북 앱에서는 문자 앱이 바로 열리지 않아, 접수 내용을 복사해 문자(' + CONSULT_PHONE_TEXT + ')로 붙여넣거나 바로 전화·DM 주시면 됩니다.';
+      }
+    });
+
+    function copyText(text, onDone, onFail) {
+      var fail = function () { if (onFail) onFail(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone, function () { legacyCopy(text, onDone, fail); });
+      } else {
+        legacyCopy(text, onDone, fail);
+      }
+    }
+
+    function legacyCopy(text, onDone, onFail) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      var ok = false;
+      try {
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        ok = document.execCommand && document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      if (ok) { onDone(); } else if (onFail) { onFail(); }
+    }
 
     function setMode(mode) {
       currentMode = mode;
@@ -681,6 +731,7 @@
       toast.textContent = '';
 
       const title = document.createElement('strong');
+      title.id = 'toast-title';
       title.textContent = '접수 내용';
       toast.appendChild(title);
 
@@ -692,39 +743,65 @@
 
       const hint = document.createElement('span');
       hint.className = 'toast-hint';
-      hint.textContent = "인스타·페북 앱 내 브라우저에서는 문자 앱 열기가 막힐 수 있어요. 열리지 않으면 '접수 내용 복사' 후 010-8676-0339로 문자 주시거나 바로 전화 주세요!";
-      toast.appendChild(hint);
 
       const actions = document.createElement('div');
       actions.className = 'toast-actions';
-
-      const smsLink = document.createElement('a');
-      smsLink.id = 'toast-sms-link';
-      smsLink.className = 'toast-link';
-      smsLink.href = 'sms:' + CONSULT_PHONE + '?body=' + encodeURIComponent(body);
-      smsLink.textContent = '📱 문자 앱 열어서 보내기';
-      actions.appendChild(smsLink);
 
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'toast-copy';
       copyBtn.id = 'toast-copy-btn';
       copyBtn.textContent = '📋 접수 내용 복사';
+
+      const done = function () {
+        copyBtn.textContent = '✅ 복사 완료 — ' + CONSULT_PHONE_TEXT + '로 붙여넣어 주세요';
+        if (isInAppBrowser) title.textContent = '접수 내용 (자동 복사됨)';
+      };
       copyBtn.addEventListener('click', function () {
-        const done = function () { copyBtn.textContent = '✅ 복사 완료 — 010-8676-0339로 붙여넣어 주세요'; };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(body).then(done, function () { selectToastText(); });
-        } else {
-          selectToastText();
-        }
+        copyText(body, done, function () { selectToastText(); });
       });
-      actions.appendChild(copyBtn);
 
       const telLink = document.createElement('a');
       telLink.className = 'toast-link tel';
+      telLink.id = 'toast-tel-link';
       telLink.href = 'tel:' + CONSULT_PHONE;
-      telLink.textContent = '📞 010-8676-0339 바로 전화';
-      actions.appendChild(telLink);
+      telLink.textContent = '📞 ' + CONSULT_PHONE_TEXT + ' 바로 전화';
+
+      if (isInAppBrowser) {
+        // 앱 내장 브라우저: sms: 링크를 만들지 않는다. (인스타에서 흰 오류 화면이 뜨는 원인)
+        hint.textContent = '인스타·페북 앱 내에서는 문자 앱 바로 열기가 지원되지 않아요. 복사된 내용을 문자(' + CONSULT_PHONE_TEXT + ')에 붙여넣거나 아래 버튼으로 바로 전화·DM 주세요!';
+
+        const dmLink = document.createElement('a');
+        dmLink.className = 'toast-link';
+        dmLink.id = 'toast-ig-dm-link';
+        dmLink.href = INSTA_DM_URL;
+        dmLink.target = '_blank';
+        dmLink.rel = 'noopener';
+        dmLink.textContent = '💬 인스타 DM 보내기';
+
+        toast.appendChild(hint);
+        actions.appendChild(copyBtn);
+        actions.appendChild(telLink);
+        actions.appendChild(dmLink);
+
+        // 누르는 즉시 자동 복사 시도. 실패하면 제목을 '접수 내용'으로 두고 복사 버튼을 안내.
+        copyText(body, done, function () {
+          hint.textContent = "'접수 내용 복사' 버튼을 눌러 복사한 뒤 문자(" + CONSULT_PHONE_TEXT + ')에 붙여넣거나 아래 버튼으로 바로 전화·DM 주세요!';
+        });
+      } else {
+        hint.textContent = "문자 앱이 열리지 않으면 '접수 내용 복사' 후 " + CONSULT_PHONE_TEXT + '로 문자 주시거나 바로 전화 주세요!';
+
+        const smsLink = document.createElement('a');
+        smsLink.id = 'toast-sms-link';
+        smsLink.className = 'toast-link';
+        smsLink.href = 'sms:' + CONSULT_PHONE + '?body=' + encodeURIComponent(body);
+        smsLink.textContent = '📱 문자 앱 열어서 보내기';
+
+        toast.appendChild(hint);
+        actions.appendChild(smsLink);
+        actions.appendChild(copyBtn);
+        actions.appendChild(telLink);
+      }
 
       toast.appendChild(actions);
       toast.style.display = 'block';
