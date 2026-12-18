@@ -402,6 +402,34 @@
       font-family: inherit;
       cursor: pointer;
     }
+    .toast-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .toast-copy, .toast-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+    }
+    .toast-link {
+      background: var(--navy);
+      color: var(--gold);
+      border: none;
+    }
+    .toast-link.tel {
+      background: var(--gold);
+      color: var(--navy);
+    }
 
     /* Steps */
     .steps {
@@ -650,15 +678,38 @@
     function previewConsult() {
       const body = buildConsultBody();
       const toast = document.getElementById('preview-toast');
-      toast.innerHTML =
-        '<strong>접수 내용</strong>' +
-        '<span class="toast-body" id="toast-body-text"></span>' +
-        '<span class="toast-hint">문자 앱이 열리지 않으면(PC 등) 아래 내용을 복사해 010-8676-0339로 문자 주시면 바로 상담됩니다.</span>' +
-        '<button class="toast-copy" type="button" id="toast-copy-btn">📋 접수 내용 복사</button>';
-      document.getElementById('toast-body-text').textContent = body;
-      toast.style.display = 'block';
+      toast.textContent = '';
 
-      const copyBtn = document.getElementById('toast-copy-btn');
+      const title = document.createElement('strong');
+      title.textContent = '접수 내용';
+      toast.appendChild(title);
+
+      const bodyEl = document.createElement('span');
+      bodyEl.className = 'toast-body';
+      bodyEl.id = 'toast-body-text';
+      bodyEl.textContent = body;
+      toast.appendChild(bodyEl);
+
+      const hint = document.createElement('span');
+      hint.className = 'toast-hint';
+      hint.textContent = "인스타·페북 앱 내 브라우저에서는 문자 앱 열기가 막힐 수 있어요. 열리지 않으면 '접수 내용 복사' 후 010-8676-0339로 문자 주시거나 바로 전화 주세요!";
+      toast.appendChild(hint);
+
+      const actions = document.createElement('div');
+      actions.className = 'toast-actions';
+
+      const smsLink = document.createElement('a');
+      smsLink.id = 'toast-sms-link';
+      smsLink.className = 'toast-link';
+      smsLink.href = 'sms:' + CONSULT_PHONE + '?body=' + encodeURIComponent(body);
+      smsLink.textContent = '📱 문자 앱 열어서 보내기';
+      actions.appendChild(smsLink);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'toast-copy';
+      copyBtn.id = 'toast-copy-btn';
+      copyBtn.textContent = '📋 접수 내용 복사';
       copyBtn.addEventListener('click', function () {
         const done = function () { copyBtn.textContent = '✅ 복사 완료 — 010-8676-0339로 붙여넣어 주세요'; };
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -667,8 +718,20 @@
           selectToastText();
         }
       });
+      actions.appendChild(copyBtn);
 
-      window.location.href = 'sms:' + CONSULT_PHONE + '?body=' + encodeURIComponent(body);
+      const telLink = document.createElement('a');
+      telLink.className = 'toast-link tel';
+      telLink.href = 'tel:' + CONSULT_PHONE;
+      telLink.textContent = '📞 010-8676-0339 바로 전화';
+      actions.appendChild(telLink);
+
+      toast.appendChild(actions);
+      toast.style.display = 'block';
+
+      if (toast.scrollIntoView) {
+        toast.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
 
     function selectToastText() {
