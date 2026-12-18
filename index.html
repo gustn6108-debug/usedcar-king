@@ -744,11 +744,13 @@
       copyBtn.textContent = '📋 접수 내용 복사';
 
       const done = function () {
-        copyBtn.textContent = '✅ 복사 완료 — 인스타 DM에 붙여넣어 주세요';
         title.textContent = '접수 내용 (자동 복사됨)';
       };
       copyBtn.addEventListener('click', function () {
-        copyText(body, done, function () { selectToastText(); });
+        copyText(body, function () {
+          title.textContent = '접수 내용 (복사됨)';
+          hint.textContent = '복사 완료! 열린 인스타 DM 창에 붙여넣어 보내 주세요!';
+        }, function () { selectToastText(); });
       });
 
       const dmLink = document.createElement('a');
